@@ -1,3 +1,4 @@
+from pydoc import plaintext
 from tkinter import *
 import cryptography
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
@@ -67,24 +68,51 @@ class Buttons:
     @staticmethod
     def gen_key():
         key = os.urandom(32)
+        string_key = key.hex()
         iv = os.urandom(16)
+        string_iv = iv.hex()
         enter_key.delete(0, 'end')
         enter_iv.delete(0, 'end')
         enter_key.config(fg="black")
         enter_iv.config(fg="black")
-        enter_key.insert(0, str(key))
-        enter_iv.insert(0, str(iv))
+        enter_key.insert(0, string_key)
+        enter_iv.insert(0, string_iv)
 
     def translate(self):
         key = enter_key.get()
+        key_text = bytes.fromhex(key)
+        iv = enter_iv.get()
+        iv_text = bytes.fromhex(iv)
         if self.switched:
+            data = encrypted_version.get()
+            ciphertext = bytes.fromhex(data)
+            # Decrypt the data
+            cipher = Cipher(algorithms.AES(key_text), modes.CBC(iv_text), backend=default_backend())
+            decryptor = cipher.decryptor()
+            padded_data = decryptor.update(ciphertext) + decryptor.finalize()
+
+            # Remove padding
+            unpadder = padding.PKCS7(algorithms.AES.block_size).unpadder()
+            byte_text = unpadder.update(padded_data) + unpadder.finalize()
+            plaintext = byte_text.decode('utf-8')
             decrypted_version.delete(0, 'end')
             decrypted_version.config(fg='black')
-            decrypted_version.insert(0, "new_word")
+            decrypted_version.insert(0, plaintext)
         else:
+            data = decrypted_version.get()
+            byte_data = data.encode('utf-8')
+
+            # Pad the data to ensure it's a multiple of the block size (16 bytes for AES)
+            padder = padding.PKCS7(algorithms.AES.block_size).padder()
+            padded_data = padder.update(byte_data) + padder.finalize()
+
+            # Encrypt the data
+            cipher = Cipher(algorithms.AES(key_text), modes.CBC(iv_text), backend=default_backend())
+            encryptor = cipher.encryptor()
+            ciphertext = encryptor.update(padded_data) + encryptor.finalize()
             encrypted_version.delete(0, 'end')
             encrypted_version.config(fg='black')
-            encrypted_version.insert(0, "new_word")
+            encrypted_version.insert(0, ciphertext.hex())
 
     def switch(self):
         if self.switched:
