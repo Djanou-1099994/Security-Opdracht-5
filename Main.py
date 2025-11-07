@@ -15,46 +15,32 @@ def caesar_cipher():
     encrypted_version.delete(0, 'end')
     decrypted_version.delete(0, 'end')
     enter_key.delete(0, 'end')
-    add_encrypted_version()
-    add_decrypted_version()
-    add_enter_key()
+    add_entry()
     decrypted_version.place(x=80, y=180)
     encrypted_version.place(x=300, y=180)
     switch_button.place(x=250, y=180)
     enter_key.place(x=80, y=150)
     translate_button.place(x=230, y=210)
 
-def erase_enter_key(event=None):
-    if enter_key.get() == placeholder_enter_key:
+def erase_entry(event=None):
+    has_focus = root.focus_get()
+    if enter_key.get() == placeholder_enter_key and has_focus == enter_key:
         enter_key.delete(0, 'end')
         enter_key.config(fg="black")
-
-
-def add_enter_key(event=None):
-    if enter_key.get() == '':
-        enter_key.insert(0, placeholder_enter_key)
-        enter_key.config(fg="gray")
-
-
-def erase_decrypted_version(event=None):
-    if decrypted_version.get() == placeholder_decrypted_version:
+    if decrypted_version.get() == placeholder_decrypted_version and has_focus == decrypted_version:
         decrypted_version.delete(0, 'end')
         decrypted_version.config(fg="black")
-
-
-def add_decrypted_version(event=None):
-    if decrypted_version.get() == '':
-        decrypted_version.insert(0, placeholder_decrypted_version)
-        decrypted_version.config(fg="gray")
-
-
-def erase_encrypted_version(event=None):
-    if encrypted_version.get() == placeholder_encrypted_version:
+    if encrypted_version.get() == placeholder_encrypted_version and has_focus == encrypted_version:
         encrypted_version.delete(0, 'end')
         encrypted_version.config(fg="black")
 
-
-def add_encrypted_version(event=None):
+def add_entry(event=None):
+    if enter_key.get() == '':
+        enter_key.insert(0, placeholder_enter_key)
+        enter_key.config(fg="gray")
+    if decrypted_version.get() == '':
+        decrypted_version.insert(0, placeholder_decrypted_version)
+        decrypted_version.config(fg="gray")
     if encrypted_version.get() == '':
         encrypted_version.insert(0, placeholder_encrypted_version)
         encrypted_version.config(fg="gray")
@@ -92,19 +78,18 @@ class Buttons:
 buttons = Buttons()
 
 decrypted_version = Entry(root)
-add_decrypted_version()
-decrypted_version.bind('<FocusIn>', erase_decrypted_version)
-decrypted_version.bind('<FocusOut>', add_decrypted_version)
+decrypted_version.bind('<FocusIn>', erase_entry)
+decrypted_version.bind('<FocusOut>', add_entry)
 
 encrypted_version = Entry(root)
-add_encrypted_version()
-encrypted_version.bind('<FocusIn>', erase_encrypted_version)
-encrypted_version.bind('<FocusOut>', add_encrypted_version)
+encrypted_version.bind('<FocusIn>', erase_entry)
+encrypted_version.bind('<FocusOut>', add_entry)
 
 enter_key = Entry(root)
-add_enter_key()
-enter_key.bind('<FocusIn>', erase_enter_key)
-enter_key.bind('<FocusOut>', add_enter_key)
+enter_key.bind('<FocusIn>', erase_entry)
+enter_key.bind('<FocusOut>', add_entry)
+
+add_entry()
 
 translate_button = Button(root, text='Translate', command=buttons.translate)
 
