@@ -8,7 +8,6 @@ root.geometry("600x360")
 placeholder_decrypted_version = 'Decrypted word'
 placeholder_encrypted_version = 'Encrypted word'
 placeholder_enter_key = 'Key'
-switched = False
 
 root.bind("<1>", lambda e: e.widget.focus_set())
 
@@ -23,6 +22,7 @@ def caesar_cipher():
     encrypted_version.place(x=300, y=180)
     switch_button.place(x=250, y=180)
     enter_key.place(x=80, y=150)
+    translate_button.place(x=230, y=210)
 
 def erase_enter_key(event=None):
     if enter_key.get() == placeholder_enter_key:
@@ -59,22 +59,37 @@ def add_encrypted_version(event=None):
         encrypted_version.insert(0, placeholder_encrypted_version)
         encrypted_version.config(fg="gray")
 
-def Switch():
-    global switched
-    if switched == True:
-        decrypted_version.place_forget()
-        encrypted_version.place_forget()
-        decrypted_version.place(x=80, y=180)
-        encrypted_version.place(x=300, y=180)
-        switched = False
-    elif switched == False:
-        decrypted_version.place_forget()
-        encrypted_version.place_forget()
-        decrypted_version.place(x=300, y=180)
-        encrypted_version.place(x=80, y=180)
-        switched = True
+class Buttons:
+    def __init__(self):
+        self.switched = False
+
+    def translate(self):
+        key = enter_key.get()
+        if self.switched:
+            decrypted_version.delete(0, 'end')
+            decrypted_version.config(fg='black')
+            decrypted_version.insert(0, "new_word")
+        else:
+            encrypted_version.delete(0, 'end')
+            encrypted_version.config(fg='black')
+            encrypted_version.insert(0, "new_word")
+
+    def switch(self):
+        if self.switched:
+            decrypted_version.place_forget()
+            encrypted_version.place_forget()
+            decrypted_version.place(x=80, y=180)
+            encrypted_version.place(x=300, y=180)
+            self.switched = False
+        elif not self.switched:
+            decrypted_version.place_forget()
+            encrypted_version.place_forget()
+            decrypted_version.place(x=300, y=180)
+            encrypted_version.place(x=80, y=180)
+            self.switched = True
 
 
+buttons = Buttons()
 
 decrypted_version = Entry(root)
 add_decrypted_version()
@@ -91,8 +106,9 @@ add_enter_key()
 enter_key.bind('<FocusIn>', erase_enter_key)
 enter_key.bind('<FocusOut>', add_enter_key)
 
+translate_button = Button(root, text='Translate', command=buttons.translate)
 
-switch_button = Button(root, text='⇆', command=Switch, width=2)
+switch_button = Button(root, text='⇆', command=buttons.switch, width=2)
 
 caesar_cipher()
 root.mainloop()
