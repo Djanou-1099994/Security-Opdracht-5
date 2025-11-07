@@ -1,10 +1,8 @@
-from pydoc import plaintext
+import secrets
 from tkinter import *
-import cryptography
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 from cryptography.hazmat.primitives import padding
 from cryptography.hazmat.backends import default_backend
-import os
 
 root = Tk()
 
@@ -67,9 +65,9 @@ class Buttons:
 
     @staticmethod
     def gen_key():
-        key = os.urandom(32)
+        key = secrets.token_bytes(32)
         string_key = key.hex()
-        iv = os.urandom(16)
+        iv = secrets.token_bytes(16)
         string_iv = iv.hex()
         enter_key.delete(0, 'end')
         enter_iv.delete(0, 'end')
