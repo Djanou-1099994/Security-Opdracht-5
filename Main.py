@@ -11,7 +11,7 @@ placeholder_enter_key = 'Key'
 
 root.bind("<1>", lambda e: e.widget.focus_set())
 
-def caesar_cipher():
+def cryptofy():
     encrypted_version.delete(0, 'end')
     decrypted_version.delete(0, 'end')
     enter_key.delete(0, 'end')
@@ -95,5 +95,5 @@ translate_button = Button(root, text='Translate', command=buttons.translate)
 
 switch_button = Button(root, text='⇆', command=buttons.switch, width=2)
 
-caesar_cipher()
+cryptofy()
 root.mainloop()
